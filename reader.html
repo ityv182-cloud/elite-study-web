@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-xuDVgZpbZPJfoKDUiLVHTxId6+Ij8dtq69eKT6YW2P4=' https://api.bilibili.com/x/web-interface/view"><script>// This document runs in a sandbox without access to the parent site's storage.
+const id = location.hash.slice(1);
+const send = result => parent.postMessage(result, "*");
+if (window.origin === "null" && parent !== window && /^(?:BV[a-zA-Z0-9]{10}|av[0-9]{1,18})$/.test(id)) {
+  const script = document.createElement("script");
+  const url = new URL("https://api.bilibili.com/x/web-interface/view");
+  if (id.startsWith("BV")) url.searchParams.set("bvid", id);
+  else url.searchParams.set("aid", id.slice(2));
+  url.searchParams.set("jsonp", "jsonp");
+  url.searchParams.set("callback", "courseInfo");
+  window.courseInfo = send;
+  script.referrerPolicy = "no-referrer";
+  script.onerror = () => send(null);
+  script.src = url.href;
+  document.head.append(script);
+}
+</script>

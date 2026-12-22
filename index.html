@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#59172a">
   <meta name="description" content="绕过娱乐推荐，直达学习内容。把想学的课程收进自己的片库，下次打开精英学习站，直接回到上次那一讲。">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://unshorten.me">
   <title>精英学习站 · 学习片库</title>
   <link rel="icon" href="brand/elite.ico" sizes="any">
   <link rel="apple-touch-icon" href="brand/elite.png">
-  <link rel="stylesheet" href="site.css?v=d0f3bd4611b8">
-  <script type="module" src="site.js?v=071d20d091ed"></script>
+  <link rel="stylesheet" href="site.css?v=33afb53bb65f">
+  <script type="module" src="site.js?v=ae00e7aee22b"></script>
 </head>
 <body data-edition="web">
   <a class="skip" href="#main">跳到主要内容</a>
@@ -38,7 +38,7 @@
         <p class="resume-source">收好喜欢的课程，换个设备也能接着学。</p>
         <form id="quick-add">
           <label class="visually-hidden" for="quick-link">视频链接或编号</label>
-          <input type="text" id="quick-link" placeholder="粘贴视频链接或编号" maxlength="4096" autocomplete="off" required>
+          <input type="text" id="quick-link" placeholder="粘贴视频或合集内的课时链接" maxlength="4096" autocomplete="off" required>
           <button class="button" type="submit">收录 <span aria-hidden="true">→</span></button>
         </form>
       </div>
@@ -58,6 +58,7 @@
         <p class="muted tally" id="total" aria-live="polite"></p>
       </div>
       <p id="notice" class="feedback" role="status"></p>
+      <button type="button" class="quiet-action" id="repair-links" hidden>整理旧链接</button>
       <form class="filters" id="search" role="search" hidden>
         <div class="field search-field">
           <label for="query">搜索课程</label>
@@ -95,7 +96,34 @@
       <div class="field" id="link-field">
         <label for="link">视频链接或编号</label>
         <input id="link" maxlength="4096" required autocomplete="off" placeholder="粘贴视频链接或分享文字" autofocus>
-        <span class="muted field-help">支持分集链接和分享短链，每次收录一条。</span>
+        <div class="read-row">
+          <button type="button" class="button secondary" id="read-collection">读取合集</button>
+          <span class="muted field-help">粘贴其中一集的链接，可收录整套或挑选课时。</span>
+        </div>
+        <span class="muted field-help" id="short-info" hidden>解析时会把去掉分享参数的短网址发给 Unshorten.me。也可直接粘贴完整播放页链接。</span>
+        <div id="list-help" class="field-help" hidden>
+          <a class="quiet-link" id="open-list" target="_blank" rel="noopener noreferrer">打开合集主页 ↗</a>
+          <span>选择其中一讲，把播放页地址粘贴回来。</span>
+        </div>
+        <span role="status" id="lookup-status" class="field-help"></span>
+        <div id="short-manual" hidden>
+          <a id="open-short" class="quiet-link" target="_blank" rel="noopener noreferrer">打开短链</a>
+          <label for="final-link">复制跳转后的完整视频地址到这里</label>
+          <input id="final-link" maxlength="4096" autocomplete="off" placeholder="完整播放页链接">
+        </div>
+      </div>
+      <div id="collection-preview" hidden>
+        <div class="preview-head">
+          <h3 id="collection-heading">选择课时</h3>
+          <button type="button" class="quiet-action" id="single-mode">只收录原链接</button>
+        </div>
+        <select id="collection-kind" aria-label="选择目录" hidden></select>
+        <div class="preview-head">
+          <label class="select-lessons"><input type="checkbox" id="select-lessons">全选</label>
+          <span id="selection-total" role="status"></span>
+        </div>
+        <div id="collection-ranges"></div>
+        <div id="collection-list" role="group" aria-labelledby="collection-heading"></div>
       </div>
       <div class="field">
         <label for="title">课名</label>
@@ -118,7 +146,7 @@
       <div class="exit-actions">
         <button class="button remove" id="remove" type="button" hidden>移除课程</button>
         <button class="button secondary" id="cancel" type="button">取消</button>
-        <button class="button" type="submit">保存</button>
+        <button class="button" type="submit" id="save-video">保存</button>
       </div>
     </form>
   </dialog>
@@ -134,9 +162,16 @@
   <p>把精英学习站加入浏览器书签。想上课时，从书签打开自己的片库，就能跳过 B 站首页的推荐流。这里的课程目录只显示你收录的内容。</p>
 
   <h3>收录想学的课</h3>
-  <p class="web-only">点「收录视频」，粘贴一条课程链接，确认课名后点「保存」。粘贴带【标题】的分享文字可以自动填入课名。</p>
+  <p class="web-only">点「收录视频」，粘贴播放页链接或带【标题】的分享文字。收一讲就点「保存」。想收整套，粘贴合集里任一讲的播放页链接，点「读取合集」。</p>
+  <p class="web-only">多 P 课程和跨视频合集都能全选或逐集勾选。带 ?p=2 的链接会预选第 2 集。核对集数、总时长和课名后点「收录所选」。已经收过的课时会标出来，补课时只需勾选缺的部分。</p>
   <p class="local-only">点「收录视频」，每行粘贴一条课程链接。点「读取课时」，勾选想学的课时，选择「下载到本机」或「跳转播放」，再点「收录所选课时」。</p>
   <p>支持 B 站（哔哩哔哩）视频链接、BV 号、AV 号和 b23.tv 短链。想从第 2 集开始，可以直接粘贴带有 ?p=2 的视频链接。</p>
+  <details class="web-only">
+    <summary>合集或短链读不出来怎么办？</summary>
+    <p>读取目录需要联网，网页会向 B 站查询公开视频。合集主页缺少视频编号时，打开里面的一集，再复制浏览器地址栏的完整播放页链接。</p>
+    <p>随机短链会在点击「保存」「读取合集」或确认「整理旧链接」后去掉分享参数，交给 Unshorten.me 解析。遇到服务限额，可点「打开短链」，把跳转后的完整链接填回页面。</p>
+    <p>有旧短链或 AV 号收藏时，课程目录上方会出现「整理旧链接」。合并重复课时会保留标签和学习进度，解析失败的记录可以下次再试。</p>
+  </details>
 
   <h3>从上次那一讲接着学</h3>
   <p class="web-only">在「课程目录」点「打开原片」，直接进入对应的播放页。学习站会记住最近打开的课时，下次从首页点「继续播放」就能回到这一讲。</p>
