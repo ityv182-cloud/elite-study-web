@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#59172a">
-  <meta name="description" content="精英学习站，收藏和搜索视频课程，在手机和电脑之间同步学习记录。">
+  <meta name="description" content="绕过娱乐推荐，直达学习内容。把想学的课程收进自己的片库，下次打开精英学习站，直接回到上次那一讲。">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com">
   <title>精英学习站 · 学习片库</title>
   <link rel="icon" href="brand/elite.ico" sizes="any">
   <link rel="apple-touch-icon" href="brand/elite.png">
-  <link rel="stylesheet" href="site.css?v=d06e7542c746">
-  <script type="module" src="site.js?v=3c3eed5229be"></script>
+  <link rel="stylesheet" href="site.css?v=d0f3bd4611b8">
+  <script type="module" src="site.js?v=071d20d091ed"></script>
 </head>
 <body data-edition="web">
   <a class="skip" href="#main">跳到主要内容</a>
@@ -129,20 +129,39 @@
 </footer>
 
 <dialog id="guide" aria-labelledby="guide-title">
-  <h2 id="guide-title">使用说明</h2>
-  <h3>收录课程</h3>
-  <p>支持 B 站（哔哩哔哩）的普通视频链接、BV 号、AV 号和 b23.tv 短链。带有 ?p= 的链接指向对应分集。</p>
-  <p class="web-only">粘贴带【标题】的分享文字可以自动填入课名。点击「打开原片」前往 B 站播放，首页会记下最近打开的课时。</p>
-  <p class="local-only">每行粘贴一条链接，读取课时后选择下载或跳转播放。展开播放器下方的「字幕」可生成、导入、校对或读取 B 站字幕。</p>
-  <h3>换设备学习</h3>
-  <p>在每台设备打开「多端同步」，输入相同的固定配对码。已有组时点「更换配对码」。两边的组号应一致，每个浏览器只需配对一次。</p>
-  <p>也可以在第一台电脑生成随机邀请码，点「配对新设备」复制给另一台电脑，或用手机扫码加入。每次生成随机邀请码都会创建独立的组。</p>
-  <p>保持页面打开并联网，等「已同步」前的在线台数符合预期后再换电脑。任意两台已配对的设备都能同步，最初创建组的电脑可以关机。网页收藏保存在当前浏览器，清除网站数据前请先导出片库。</p>
-  <p>同步通过 PeerJS 联网配对，片库加密传输。修改同一条收藏时，以较新的编辑为准。移除收藏也会同步。设备无法同时在线时，打开「多端同步」用文件合并片库。</p>
-  <p>本机播放器可以同步到秒。打开原片时会带上已记录的时间点，之后在 B 站观看的进度由原站管理。</p>
-  <p class="web-only">跳转播放后，点课程旁的「编辑」，在「看到哪里」中填写分:秒或时:分:秒。已配对的电脑会在对应课时接着播放。</p>
-  <p class="local-only">同一门课的各分集共用主题标签。来自其他电脑的课时可在首页「同步收藏」中打开，或点「收录到本机」选择下载。移除同步收藏后，本机课程和视频仍可使用。</p>
-  <div class="exit-actions"><button class="button" id="close-guide" type="button">关闭</button></div>
+  <h2 id="guide-title" tabindex="-1" autofocus>使用说明</h2>
+  <h3 class="guide-purpose">绕过娱乐推荐，直达学习内容</h3>
+  <p>把精英学习站加入浏览器书签。想上课时，从书签打开自己的片库，就能跳过 B 站首页的推荐流。这里的课程目录只显示你收录的内容。</p>
+
+  <h3>收录想学的课</h3>
+  <p class="web-only">点「收录视频」，粘贴一条课程链接，确认课名后点「保存」。粘贴带【标题】的分享文字可以自动填入课名。</p>
+  <p class="local-only">点「收录视频」，每行粘贴一条课程链接。点「读取课时」，勾选想学的课时，选择「下载到本机」或「跳转播放」，再点「收录所选课时」。</p>
+  <p>支持 B 站（哔哩哔哩）视频链接、BV 号、AV 号和 b23.tv 短链。想从第 2 集开始，可以直接粘贴带有 ?p=2 的视频链接。</p>
+
+  <h3>从上次那一讲接着学</h3>
+  <p class="web-only">在「课程目录」点「打开原片」，直接进入对应的播放页。学习站会记住最近打开的课时，下次从首页点「继续播放」就能回到这一讲。</p>
+  <p class="web-only">在 B 站看完一段后，回到片库点「编辑」，在「看到哪里」填入时间，例如 12:30。保存后，下次打开会带上这个时间点。</p>
+  <p class="local-only">已下载的课时可以离线播放，本机播放器会自动保存进度。下次在首页点「继续播放」，就能从上次停下的地方接着看。</p>
+  <p class="local-only">选择「跳转播放」的课时，点「打开原视频」就能直达对应分集。跳转后的观看进度由 B 站管理。</p>
+
+  <details class="local-only">
+    <summary>使用字幕</summary>
+    <p>在已下载课时的播放器下方展开「字幕」，可以自动生成字幕、导入本地字幕或读取 B 站字幕。点「校对字幕」可以逐句修改文字和时间。</p>
+  </details>
+  <details>
+    <summary>换设备学习</summary>
+    <p>在自己的每台设备上打开「多端同步」，输入相同的固定配对码，点「加入同步」。已有组时点「更换配对码」。确认各端组号一致，每个浏览器只需配对一次。</p>
+    <p>也可以生成随机邀请码，点「配对新设备」复制给另一台电脑，或用手机扫码加入。每次生成随机邀请码都会创建独立的组。</p>
+    <p>让设备同时联网并打开学习站。等「已同步」前的在线台数符合预期，再换设备。任意两台已配对的设备都能同步，最初创建组的电脑可以关机。</p>
+    <p>同步通过 PeerJS 联网配对，片库加密传输。修改同一条收藏时，以较新的编辑为准。移除收藏也会同步。设备无法同时在线时，打开「多端同步」用文件合并片库。</p>
+    <p class="web-only">网页收藏保存在当前浏览器，清除网站数据前请先导出片库。已配对的设备可以同步你填写的时间点和本机播放器记录的进度。</p>
+    <p class="local-only">同一门课的各分集共用主题标签。来自其他设备的课时可在首页「同步收藏」中打开，或点「收录到本机」选择下载。移除同步收藏后，本机课程和视频仍可使用。</p>
+  </details>
+  <p id="share-status" role="status">朋友通过分享链接打开网页版，各自建立自己的片库。配对码和配对二维码只用于连接自己的设备。</p>
+  <div class="exit-actions">
+    <button class="button secondary" id="copy-share" type="button">复制分享链接</button>
+    <button class="button" id="close-guide" type="button">关闭</button>
+  </div>
 </dialog>
 
 <dialog id="coffee-menu" aria-labelledby="coffee-title">
