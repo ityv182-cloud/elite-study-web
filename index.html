@@ -10,8 +10,8 @@
   <title>精英学习站 · 学习片库</title>
   <link rel="icon" href="brand/elite.ico" sizes="any">
   <link rel="apple-touch-icon" href="brand/elite.png">
-  <link rel="stylesheet" href="site.css?v=772d6cac12f1">
-  <script type="module" src="site.js?v=f0acf3ccadd3"></script>
+  <link rel="stylesheet" href="site.css?v=d06e7542c746">
+  <script type="module" src="site.js?v=c5e32e219aeb"></script>
 </head>
 <body data-edition="web">
   <a class="skip" href="#main">跳到主要内容</a>
@@ -150,15 +150,26 @@
     <span lang="en">Buy Me a Coffee</span>
     <h2 id="coffee-title">请我喝杯咖啡</h2>
   </div>
-  <fieldset class="coffee-options">
-    <legend class="visually-hidden">选择咖啡和金额</legend>
-    <label><input type="radio" name="coffee" value="1" checked><span>滚木咖啡</span><strong>1 元</strong></label>
-    <label><input type="radio" name="coffee" value="9.9"><span>速溶咖啡</span><strong>9.9 元</strong></label>
-    <label><input type="radio" name="coffee" value="20"><span>小鹿咖啡</span><strong>20 元</strong></label>
-    <label><input type="radio" name="coffee" value="40"><span>星巴巴</span><strong>40 元</strong></label>
-  </fieldset>
-  <p class="coffee-note" role="status" id="coffee-status">已选 1 元 · 收款方式待定</p>
-  <div class="exit-actions"><button class="button secondary" type="button" id="close-coffee">关闭</button></div>
+  <div class="coffee-body">
+    <div>
+      <fieldset class="coffee-options">
+        <legend class="visually-hidden">选择咖啡和金额</legend>
+        <label><input type="radio" name="coffee" value="1" checked><span>滚木咖啡</span><strong>1 元</strong></label>
+        <label><input type="radio" name="coffee" value="9.9"><span>速溶咖啡</span><strong>9.9 元</strong></label>
+        <label><input type="radio" name="coffee" value="20"><span>小鹿咖啡</span><strong>20 元</strong></label>
+        <label><input type="radio" name="coffee" value="40"><span>星巴巴</span><strong>40 元</strong></label>
+      </fieldset>
+      <p id="coffee-status" role="status" aria-atomic="true">请用支付宝扫码，手动输入 <strong id="coffee-amount">1 元</strong></p>
+    </div>
+    <figure class="coffee-payment">
+      <img src="brand/飞牛设计-支付宝收款码.png" width="196" height="196" loading="lazy" alt="飞牛设计的支付宝收款码">
+      <figcaption>收款方 <strong>飞牛设计</strong></figcaption>
+    </figure>
+  </div>
+  <div class="exit-actions">
+    <a class="button" href="brand/飞牛设计-支付宝收款码.png" download>保存收款码</a>
+    <button class="button secondary" type="button" id="close-coffee">关闭</button>
+  </div>
 </dialog>
 
 <dialog id="sync-dialog" aria-labelledby="sync-title">
