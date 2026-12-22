@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#59172a">
-  <meta name="description" content="精英学习站轻量网页版，收藏、整理和搜索 B 站课程，直接打开原视频。片库保存在当前浏览器。">
+  <meta name="description" content="精英学习站，收藏和搜索视频课程，在手机和电脑之间同步学习记录。">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com">
   <title>精英学习站 · 学习片库</title>
   <link rel="icon" href="brand/elite.ico" sizes="any">
   <link rel="apple-touch-icon" href="brand/elite.png">
-  <link rel="stylesheet" href="site.css">
-  <script defer src="site.js"></script>
+  <link rel="stylesheet" href="site.css?v=eacf3c3ceaf3">
+  <script type="module" src="site.js?v=c255c7b7ec64"></script>
 </head>
-<body>
+<body data-edition="web">
   <a class="skip" href="#main">跳到主要内容</a>
   <header class="masthead">
     <div class="mast-inner shell">
@@ -22,7 +22,7 @@
         <span>精英学习站<small aria-hidden="true" lang="en">Elite Study</small></span>
       </a>
       <div class="mast-actions">
-        <button class="button secondary help-button" id="help" type="button" aria-haspopup="dialog">使用说明</button>
+        <button class="button secondary sync-button" id="open-sync" type="button" aria-haspopup="dialog">多端同步</button>
         <button class="button mast-action" id="add" type="button" aria-haspopup="dialog">
           <span class="plus" aria-hidden="true">+</span> 收录视频
         </button>
@@ -35,10 +35,10 @@
       <div class="engraving" aria-hidden="true"></div>
       <div class="resume-body" id="welcome">
         <h2 class="resume-title">我的学习片库</h2>
-        <p class="resume-source">收藏 B 站好课，随时回到上次打开的课时。</p>
+        <p class="resume-source">收好喜欢的课程，换个设备也能接着学。</p>
         <form id="quick-add">
-          <label class="visually-hidden" for="quick-link">B 站视频链接或 BV 号</label>
-          <input type="text" id="quick-link" placeholder="粘贴 B 站链接或 BV 号" maxlength="4096" autocomplete="off" required>
+          <label class="visually-hidden" for="quick-link">视频链接或编号</label>
+          <input type="text" id="quick-link" placeholder="粘贴视频链接或编号" maxlength="4096" autocomplete="off" required>
           <button class="button" type="submit">收录 <span aria-hidden="true">→</span></button>
         </form>
       </div>
@@ -47,7 +47,7 @@
         <h3 class="resume-title" id="recent-title"></h3>
         <p class="resume-source" id="recent-source"></p>
         <a class="button" id="reopen" target="_blank" rel="noopener noreferrer">
-          <span class="play-mark" aria-hidden="true"></span>回到 B 站
+          <span class="play-mark" aria-hidden="true"></span>继续播放
         </a>
       </div>
     </section>
@@ -61,7 +61,7 @@
       <form class="filters" id="search" role="search" hidden>
         <div class="field search-field">
           <label for="query">搜索课程</label>
-          <input id="query" type="search" placeholder="课名、UP 主或标签" maxlength="150">
+          <input id="query" type="search" placeholder="课名、作者或标签" maxlength="150">
         </div>
         <div class="field">
           <label for="tag">主题</label>
@@ -75,7 +75,6 @@
         <p>从上方粘贴链接，或点击「收录视频」添加第一门课。</p>
       </div>
       <p id="no-matches" class="empty-panel" hidden>没有符合筛选条件的课程。</p>
-      <p class="storage-note">轻量网页版 · 收藏仅保存在当前浏览器，清除网站数据会移除片库。</p>
     </section>
   </main>
   <template id="course">
@@ -86,29 +85,34 @@
       </div>
       <div class="course-actions">
         <button class="button secondary" type="button" aria-haspopup="dialog">编辑</button>
-        <a class="button" target="_blank" rel="noopener noreferrer">B 站播放 <span aria-hidden="true">↗</span></a>
+        <a class="button" target="_blank" rel="noopener noreferrer">打开原片 <span aria-hidden="true">↗</span></a>
       </div>
     </li>
   </template>
   <dialog id="editor" aria-labelledby="edit-title">
     <h2 id="edit-title">收录视频</h2>
     <form id="edit-form">
-      <div class="field">
-        <label for="link">B 站链接或 BV 号</label>
+      <div class="field" id="link-field">
+        <label for="link">视频链接或编号</label>
         <input id="link" maxlength="4096" required autocomplete="off" placeholder="粘贴视频链接或分享文字" autofocus>
-        <span class="muted field-help">支持分 P 链接及 b23.tv 短链，每次收录一条。</span>
+        <span class="muted field-help">支持分集链接和分享短链，每次收录一条。</span>
       </div>
       <div class="field">
         <label for="title">课名</label>
-        <input id="title" maxlength="160" placeholder="留空时使用分享标题或视频编号">
+        <input id="title" maxlength="512" placeholder="留空时从分享文字提取课名">
       </div>
       <div class="field">
-        <label for="author">UP 主（选填）</label>
-        <input id="author" maxlength="80">
+        <label for="author">作者（选填）</label>
+        <input id="author" maxlength="160">
       </div>
       <div class="field">
         <label for="tags">主题标签（选填）</label>
-        <input id="tags" maxlength="200" placeholder="多个标签用逗号分隔">
+        <input id="tags" maxlength="384" placeholder="多个标签用逗号分隔">
+      </div>
+      <div class="field" id="position-field" hidden>
+        <label for="position">看到哪里（选填）</label>
+        <input id="position" maxlength="12" placeholder="分:秒 或 时:分:秒" autocomplete="off" aria-describedby="position-help">
+        <span class="muted field-help" id="position-help">跳转播放后，可手动填入进度，例如 12:30。</span>
       </div>
       <p id="error" class="feedback error" role="alert"></p>
       <div class="exit-actions">
@@ -118,12 +122,88 @@
       </div>
     </form>
   </dialog>
-  <dialog id="guide" aria-labelledby="guide-title">
-    <h2 id="guide-title">使用说明</h2>
-    <p>复制一条 B 站视频链接或分享文字，点击「收录视频」。分享文字中的【标题】会自动填入课名，也可以手动修改。</p>
-    <p>同一视频的不同分 P 可分别收录。点击课名或「B 站播放」在新标签页打开原片，首页会记下最近打开的课时。播放进度由 B 站管理。</p>
-    <p>轻量版使用当前浏览器存储收藏。换设备、换浏览器或清除网站数据后，需要重新收录。</p>
-    <div class="exit-actions"><button class="button" id="close-guide" type="button">关闭</button></div>
-  </dialog>
+  <footer class="site-footer shell">
+  <button type="button" id="help" aria-haspopup="dialog">使用说明</button>
+  <span class="sync-summary" id="sync-summary" role="status"></span>
+  <button type="button" id="coffee" aria-haspopup="dialog">请我喝杯咖啡</button>
+</footer>
+
+<dialog id="guide" aria-labelledby="guide-title">
+  <h2 id="guide-title">使用说明</h2>
+  <h3>收录课程</h3>
+  <p>支持 B 站（哔哩哔哩）的普通视频链接、BV 号、AV 号和 b23.tv 短链。带有 ?p= 的链接指向对应分集。</p>
+  <p class="web-only">粘贴带【标题】的分享文字可以自动填入课名。点击「打开原片」前往 B 站播放，首页会记下最近打开的课时。</p>
+  <p class="local-only">每行粘贴一条链接，读取课时后选择下载或跳转播放。展开播放器下方的「字幕」可生成、导入、校对或读取 B 站字幕。</p>
+  <h3>换设备学习</h3>
+  <p>在一台设备创建同步组，另一台用系统相机扫码或输入配对码。两端同时打开学习站并联网时自动合并。网页收藏保存在当前浏览器，清除网站数据前请先导出片库。</p>
+  <p>同步通过 PeerJS 联网配对，片库加密传输。修改同一条收藏时，以较新的编辑为准。移除收藏也会同步。设备无法同时在线时，打开「多端同步」用文件合并片库。</p>
+  <p>本机播放器可以同步到秒。打开原片时会带上已记录的时间点，之后在 B 站观看的进度由原站管理。</p>
+  <p class="web-only">跳转播放后，点课程旁的「编辑」，在「看到哪里」中填写分:秒或时:分:秒。已配对的电脑会在对应课时接着播放。</p>
+  <p class="local-only">来自其他设备的链接可在首页「同步收藏」中打开或加入本机片库。移除同步收藏后，本机已收录的课程和视频仍可使用。</p>
+  <div class="exit-actions"><button class="button" id="close-guide" type="button">关闭</button></div>
+</dialog>
+
+<dialog id="coffee-menu" aria-labelledby="coffee-title">
+  <div class="menu-head">
+    <span lang="en">Buy Me a Coffee</span>
+    <h2 id="coffee-title">请我喝杯咖啡</h2>
+  </div>
+  <fieldset class="coffee-options">
+    <legend class="visually-hidden">选择咖啡和金额</legend>
+    <label><input type="radio" name="coffee" value="1" checked><span>滚木咖啡</span><strong>1 元</strong></label>
+    <label><input type="radio" name="coffee" value="9.9"><span>速溶咖啡</span><strong>9.9 元</strong></label>
+    <label><input type="radio" name="coffee" value="20"><span>小鹿咖啡</span><strong>20 元</strong></label>
+    <label><input type="radio" name="coffee" value="40"><span>星巴巴</span><strong>40 元</strong></label>
+  </fieldset>
+  <p class="coffee-note" role="status" id="coffee-status">已选 1 元 · 收款方式待定</p>
+  <div class="exit-actions"><button class="button secondary" type="button" id="close-coffee">关闭</button></div>
+</dialog>
+
+<dialog id="sync-dialog" aria-labelledby="sync-title">
+  <h2 id="sync-title">多端同步</h2>
+  <p>两个设备联网并同时打开学习站时，自动合并收藏、标签、最近打开记录和本机播放进度。视频和字幕留在本机。</p>
+  <div id="sync-setup">
+    <div class="actions">
+      <button class="button" id="create-sync" type="button">创建同步组</button>
+    </div>
+    <form id="pair-form" class="field">
+      <label for="pair-code">已有同步组</label>
+      <div class="pair-row">
+        <input id="pair-code" type="text" placeholder="输入配对码" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64" required>
+        <button type="submit" class="button secondary">加入同步</button>
+      </div>
+    </form>
+    <p>加入后，组内设备可查看、修改和移除同步收藏。请只使用自己设备生成的配对码。</p>
+  </div>
+  <div id="sync-active" hidden>
+    <div class="actions">
+      <button type="button" class="button" id="show-pair" aria-expanded="false" aria-controls="pair-panel">配对新设备</button>
+      <button type="button" class="button secondary" id="sync-now">立即同步</button>
+    </div>
+    <div id="pair-panel" hidden>
+      <canvas id="pair-qr" width="228" height="228" role="img" aria-label="在自己的另一台设备上扫码加入同步"></canvas>
+      <p>用另一台设备的相机扫码打开网页版，或在「多端同步」中输入下方配对码。</p>
+      <div class="pair-row">
+        <code id="my-code"></code>
+        <button class="button secondary" id="copy-code" type="button">复制</button>
+      </div>
+      <p>配对码长期有效，请保密。退出同步只会断开当前浏览器。</p>
+    </div>
+    <p id="last-sync"></p>
+    <button class="quiet-action" id="leave-sync" type="button">退出此设备的同步</button>
+  </div>
+  <p class="feedback" id="sync-status" role="status"></p>
+  <details id="file-tools">
+    <summary>用文件合并片库</summary>
+    <p>导出文件以明文保存课程链接和学习记录，请妥善保管。导入时会合并新记录和更改，包括同步收藏的移除记录。文件上限为 4 MB。</p>
+    <div class="actions">
+      <button type="button" id="export-sync" class="button secondary">导出片库</button>
+      <button type="button" id="import-sync" class="button secondary">导入合并</button>
+      <input id="sync-file" type="file" accept=".json,application/json" hidden aria-label="选择同步文件">
+    </div>
+  </details>
+  <div class="exit-actions"><button class="button secondary" type="button" id="close-sync">关闭</button></div>
+</dialog>
+
 </body>
 </html>
