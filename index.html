@@ -10,8 +10,8 @@
   <title>精英学习站 · 学习片库</title>
   <link rel="icon" href="brand/elite.ico" sizes="any">
   <link rel="apple-touch-icon" href="brand/elite.png">
-  <link rel="stylesheet" href="site.css?v=b5c164684f94">
-  <script type="module" src="site.js?v=672aff8c4aad"></script>
+  <link rel="stylesheet" href="site.css?v=772d6cac12f1">
+  <script type="module" src="site.js?v=275b5e6e934c"></script>
 </head>
 <body data-edition="web">
   <a class="skip" href="#main">跳到主要内容</a>
@@ -135,7 +135,8 @@
   <p class="web-only">粘贴带【标题】的分享文字可以自动填入课名。点击「打开原片」前往 B 站播放，首页会记下最近打开的课时。</p>
   <p class="local-only">每行粘贴一条链接，读取课时后选择下载或跳转播放。展开播放器下方的「字幕」可生成、导入、校对或读取 B 站字幕。</p>
   <h3>换设备学习</h3>
-  <p>第一台电脑创建同步组。其他电脑各自启动学习站，在「多端同步」里输入同一个配对码。手机可扫码加入网页版。每台设备用常用浏览器配对一次即可。</p>
+  <p>在每台设备打开「多端同步」，输入相同的固定配对码。已有组时点「更换配对码」。两边的组号应一致，每个浏览器只需配对一次。</p>
+  <p>也可以在第一台电脑生成随机邀请码，点「配对新设备」复制给另一台电脑，或用手机扫码加入。每次生成随机邀请码都会创建独立的组。</p>
   <p>保持页面打开并联网，等「已同步」前的在线台数符合预期后再换电脑。任意两台已配对的设备都能同步，最初创建组的电脑可以关机。网页收藏保存在当前浏览器，清除网站数据前请先导出片库。</p>
   <p>同步通过 PeerJS 联网配对，片库加密传输。修改同一条收藏时，以较新的编辑为准。移除收藏也会同步。设备无法同时在线时，打开「多端同步」用文件合并片库。</p>
   <p>本机播放器可以同步到秒。打开原片时会带上已记录的时间点，之后在 B 站观看的进度由原站管理。</p>
@@ -162,38 +163,44 @@
 
 <dialog id="sync-dialog" aria-labelledby="sync-title">
   <h2 id="sync-title">多端同步</h2>
-  <p>多台电脑和手机可加入同一组。联网并打开页面后，自动合并收藏、标签、最近打开记录和播放进度。视频、字幕和收录理由留在本机。</p>
-  <div id="sync-setup">
-    <div class="actions">
-      <button class="button" id="create-sync" type="button">创建同步组</button>
+  <p>两台设备同时打开学习站，自动合并收藏、标签和学习进度。视频、字幕和收录理由留在本机。</p>
+  <p id="group-label" hidden>当前组号 <strong id="group-id"></strong></p>
+  <p class="feedback" id="sync-status" role="status"></p>
+  <form id="pair-form" class="field" autocomplete="off">
+    <label for="pair-code">固定配对码</label>
+    <span class="muted field-help" id="pair-hint">两端输入相同的 12–64 个字符，区分大小写。建议用独有的长短语，也可以粘贴 32 位邀请码。</span>
+    <div class="pair-row">
+      <input id="pair-code" type="password" placeholder="固定配对码或邀请码" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="128" aria-describedby="pair-hint pair-error" required>
+      <button type="submit" class="button" id="join-sync">加入同步</button>
     </div>
-    <form id="pair-form" class="field">
-      <label for="pair-code">其他电脑或手机已创建同步组</label>
-      <div class="pair-row">
-        <input id="pair-code" type="text" placeholder="输入配对码" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64" required>
-        <button type="submit" class="button secondary">加入同步</button>
-      </div>
-    </form>
-    <p>加入后，组内设备可查看、修改和移除同步收藏。请只使用自己设备生成的配对码。</p>
+    <label class="reveal-code"><input type="checkbox" id="reveal-code">显示输入内容</label>
+    <span class="feedback error" id="pair-error" role="alert"></span>
+    <span class="muted field-help">浏览器会记住同步组。加入后，组内设备可查看、修改和移除同步收藏。</span>
+  </form>
+  <button class="quiet-action" id="cancel-switch" type="button" hidden>取消更换</button>
+  <div id="sync-setup">
+    <button class="quiet-action" id="create-sync" type="button">生成随机邀请码，创建新组</button>
   </div>
   <div id="sync-active" hidden>
     <div class="actions">
-      <button type="button" class="button" id="show-pair" aria-expanded="false" aria-controls="pair-panel">配对新设备</button>
-      <button type="button" class="button secondary" id="sync-now">立即同步</button>
+      <button type="button" class="button" id="sync-now">立即同步</button>
+      <button type="button" class="button secondary" id="show-pair" aria-expanded="false" aria-controls="pair-panel">配对新设备</button>
     </div>
     <div id="pair-panel" hidden>
       <canvas id="pair-qr" width="228" height="228" role="img" aria-label="在自己的另一台设备上扫码加入同步"></canvas>
-      <p>其他电脑各自打开学习站，在「多端同步」里输入同一配对码。手机可扫码打开网页版。</p>
+      <p>其他设备可扫描二维码，或在「多端同步」中粘贴下方邀请码。</p>
       <div class="pair-row">
         <code id="my-code"></code>
         <button class="button secondary" id="copy-code" type="button">复制</button>
       </div>
-      <p>配对码长期有效，请保密。退出同步只会断开当前浏览器。</p>
+      <p>邀请码和二维码长期有效，请保密。</p>
     </div>
     <p id="last-sync"></p>
-    <button class="quiet-action" id="leave-sync" type="button">退出此设备的同步</button>
+    <div class="actions">
+      <button class="quiet-action" id="change-pair" type="button" aria-controls="pair-form">更换配对码</button>
+      <button class="quiet-action" id="leave-sync" type="button">退出此设备的同步</button>
+    </div>
   </div>
-  <p class="feedback" id="sync-status" role="status"></p>
   <details id="file-tools">
     <summary>用文件合并片库</summary>
     <p>导出文件以明文保存课程链接和学习记录，请妥善保管。导入时会合并新记录和更改，包括同步收藏的移除记录。文件上限为 4 MB。</p>
